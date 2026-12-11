@@ -825,7 +825,8 @@ html, body {
 
 /* Credentials & Contact Cards */
 .credentials-card {
-    padding: 1.9rem 2.1rem;
+    max-width: 605px;
+    padding: 2rem 2.2rem;
 }
 
 .credentials-header {
@@ -854,53 +855,23 @@ html, body {
 }
 
 .credentials-list li {
-    background: rgba(255, 255, 255, 0.045);
-    border-left: 3px solid var(--yellow);
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.credentials-list li:hover {
-    background: rgba(255, 212, 59, 0.11);
-    transform: translateX(3px);
-}
-
-.credential-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0.72rem 0.95rem;
-    text-decoration: none;
-    color: inherit;
-}
-
-.credential-link > div {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-}
-
-.cred-arrow {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--yellow);
-    opacity: 0.75;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.credentials-list li:hover .cred-arrow {
-    opacity: 1;
-    transform: translate(2px, -2px);
+    gap: 4px;
+    padding: 0.78rem 1rem;
+    background: rgba(255, 255, 255, 0.045);
+    border-left: 3px solid var(--yellow);
 }
 
 .credentials-list strong {
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     font-weight: 700;
 }
 
 .credentials-list span {
     font-family: var(--font-body);
-    font-size: 0.84rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
     color: var(--muted);
 }
 
