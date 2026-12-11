@@ -304,6 +304,10 @@ html, body {
     align-items: start;
 }
 
+.hero-left .view-panel[data-view-panel="work"] {
+    grid-template-rows: auto 1fr auto auto;
+}
+
 .hero-right .view-panel[data-view-panel="work"],
 .hero-right .view-panel[data-view-panel="about"],
 .hero-right .view-panel[data-view-panel="contact"] {
@@ -570,10 +574,10 @@ html, body {
 .work-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
     width: 100%;
     align-self: center;
-    margin: 0.35rem 0;
+    margin: 0.25rem 0;
 }
 
 .work-item {
@@ -586,7 +590,7 @@ html, body {
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-left: 3px solid transparent;
-    padding: 0.66rem 1rem;
+    padding: 0.56rem 0.95rem;
     color: var(--white);
     font-family: var(--font-geo);
     cursor: pointer;
@@ -634,6 +638,49 @@ html, body {
     flex-shrink: 0;
 }
 
+.work-github-prompt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0.62rem 0.95rem;
+    margin-top: 0.35rem;
+    background: rgba(255, 212, 59, 0.07);
+    border: 1px dashed rgba(255, 212, 59, 0.38);
+    color: #E5E5E5;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.work-github-prompt svg {
+    color: var(--yellow);
+    flex-shrink: 0;
+}
+
+.work-github-prompt strong,
+.work-github-prompt .star-accent {
+    color: var(--yellow);
+}
+
+.work-github-prompt .prompt-arrow {
+    margin-left: auto;
+    color: var(--yellow);
+    font-weight: 700;
+    transition: transform 0.2s ease;
+}
+
+.work-github-prompt:hover {
+    background: rgba(255, 212, 59, 0.14);
+    border-color: var(--yellow);
+    color: var(--white);
+}
+
+.work-github-prompt:hover .prompt-arrow {
+    transform: translate(2px, -2px);
+}
+
 /* Right Column Spotlight Card */
 .right-card-stage {
     display: flex;
@@ -657,6 +704,7 @@ html, body {
     height: clamp(190px, 27vh, 260px);
     overflow: hidden;
     border-bottom: 2px solid var(--yellow);
+    background-color: #181818;
 }
 
 .spotlight-img-wrap img {
@@ -664,6 +712,11 @@ html, body {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: opacity 0.22s ease;
+}
+
+.spotlight-img-wrap img.is-loading {
+    opacity: 0;
 }
 
 .spotlight-badge {

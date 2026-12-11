@@ -220,9 +220,33 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeFilter = 'all';
 
     const spotlightCard = document.getElementById('project-spotlight');
+    const preloadedImages = new Map();
     let swapTimer = null;
+    let activeImgRequest = 0;
+
+    // Preload all project mockups in the background so project switches are instant
+    projectsData.forEach(proj => {
+        const img = new Image();
+        img.src = proj.img;
+        preloadedImages.set(proj.img, img);
+    });
 
     const applySpotlightData = (project) => {
+        const reqId = ++activeImgRequest;
+        const cached = preloadedImages.get(project.img);
+        const isReady = cached && cached.complete && cached.naturalWidth > 0;
+
+        if (!isReady) {
+            spotlightImg.classList.add('is-loading');
+            spotlightImg.onload = () => {
+                if (reqId === activeImgRequest) {
+                    spotlightImg.classList.remove('is-loading');
+                }
+            };
+        } else {
+            spotlightImg.classList.remove('is-loading');
+        }
+
         spotlightImg.src = project.img;
         spotlightImg.alt = `${project.title} preview`;
         spotlightBadge.textContent = project.badge;
