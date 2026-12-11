@@ -1,213 +1,320 @@
 // ==========================================================================
-// TEDDY'S SPACE // PERSONAL PORTFOLIO SCRIPT
-// Features: Three.js Particles, Music Visualizer, Custom Cursor,
-// Project Category Filtering, Random Project Selector,
-// Multi-Theme Switcher, TeddyOS Terminal
+// TANMAY DEY (TEDDY) // SINGLE-VIEWPORT SPLIT-SCREEN SPA SCRIPT
 // ==========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    const projectsData = [
+        {
+            id: 'astrapath',
+            category: 'systems fullstack',
+            badge: 'LIVE APP',
+            year: '2026',
+            title: 'AstraPath Route Engine',
+            tag: 'Python • A* & Dijkstra • OpenStreetMap',
+            desc: 'GPS-based smart navigation & graph route optimization engine computing shortest paths over live OpenStreetMap road networks.',
+            img: 'assets/images/project-astrapath.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/AstraPath',
+            liveUrl: 'https://astra-path-rho.vercel.app'
+        },
+        {
+            id: 'clearcut',
+            category: 'ai fullstack',
+            badge: 'LIVE APP',
+            year: '2026',
+            title: 'ClearCut Batch AI',
+            tag: 'Next.js • TypeScript • On-Device AI',
+            desc: 'Privacy-first batch AI background remover running directly in your browser with on-device neural segmentation and zero-sleep Vercel hosting.',
+            img: 'assets/images/project-clearcut.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/ClearCut',
+            liveUrl: 'https://clearcut-khaki.vercel.app'
+        },
+        {
+            id: 'tripgenius',
+            category: 'ai fullstack',
+            badge: 'LIVE APP',
+            year: '2026',
+            title: 'TripGenius AI Planner',
+            tag: 'Next.js 14 • PostgreSQL • Clerk',
+            desc: 'Autonomous multi-destination travel itinerary engine with real-time weather adaptation, dynamic budget pacing, and secure Clerk authentication.',
+            img: 'assets/images/project-tripgenius.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/TripGenius',
+            liveUrl: 'https://trip-genius-sigma.vercel.app/'
+        },
+        {
+            id: 'vernacular',
+            category: 'ai fullstack',
+            badge: 'LIVE PWA',
+            year: '2026',
+            title: 'Vernacular AI Artisan Store',
+            tag: 'Next.js 15 • FastAPI • Gemini 2.5',
+            desc: 'Multimodal grassroots commerce platform turning regional voice notes into multilingual product listings via Whisper & Gemini 2.5 Flash.',
+            img: 'assets/images/project-vernacular-ai.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/Vernacular-AI',
+            liveUrl: 'https://vernacular-storefront.onrender.com'
+        },
+        {
+            id: 'agribridge',
+            category: 'ai fullstack',
+            badge: 'LIVE APP',
+            year: '2026',
+            title: 'AgriBridge AI Advisory',
+            tag: 'FastAPI • React • Multimodal AI',
+            desc: 'India-focused agricultural intelligence platform combining edge computer vision, multilingual speech recognition, and Multimodal AI for crop disease advisory.',
+            img: 'assets/images/project-agribridge.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/AgriBridge',
+            liveUrl: 'https://agribridge-zqvh.onrender.com/'
+        },
+        {
+            id: 'snaptube',
+            category: 'systems',
+            badge: 'CONCURRENCY',
+            year: '2026',
+            title: 'Snaptube-Clone Media Engine',
+            tag: 'Go • FFmpeg • Worker Pools',
+            desc: 'High-throughput parallel media downloader & transcoder built with Go goroutines and adaptive FFmpeg pipelines for 5x faster processing.',
+            img: 'assets/images/project-snaptube.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/Snaptube-Clone',
+            liveUrl: ''
+        },
+        {
+            id: 'restaurant',
+            category: 'systems fullstack',
+            badge: 'CODEALPHA LOR',
+            year: '2026',
+            title: 'Restaurant Management Suite',
+            tag: 'Django • PostgreSQL • REST API',
+            desc: 'Production-grade order, table, and inventory management backend with ACID transactions, RBAC, and zero double-booking guarantees.',
+            img: 'assets/images/project-restaurant.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/CodeAlpha_RestaurantManagement',
+            liveUrl: ''
+        },
+        {
+            id: 'eventmaster',
+            category: 'fullstack',
+            badge: 'HIGH SCALE',
+            year: '2026',
+            title: 'EventMaster Registration',
+            tag: 'Flask • SQLAlchemy • JWT',
+            desc: 'Concurrent event ticketing & QR check-in platform engineered for instant capacity locking and automated attendee verification.',
+            img: 'assets/images/project-eventmaster.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/CodeAlpha_EventRegistration',
+            liveUrl: ''
+        },
+        {
+            id: 'ziplink',
+            category: 'systems',
+            badge: 'LOW LATENCY',
+            year: '2026',
+            title: 'ZipLink URL Shortener',
+            tag: 'Flask • Redis • Base62',
+            desc: 'Sub-10ms Base62 URL shortener with real-time click telemetry, rate-limiting middleware, and custom alias collision handling.',
+            img: 'assets/images/project-ziplink.jpg',
+            codeUrl: 'https://github.com/IamGeniusORG/CodeAlpha_UrlShortener',
+            liveUrl: ''
+        }
+    ];
 
-    // --- 1. Navbar Scroll Effect ---
-    const navbar = document.querySelector('.navbar');
-    if (navbar) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
+    // --- 1. View Switching (Home / Work / About / Contact) ---
+    const viewTriggers = document.querySelectorAll('[data-view]');
+    const viewPanels = document.querySelectorAll('[data-view-panel]');
+    const sidebarNavLinks = document.querySelectorAll('.sidebar-links a');
+    const menuToggle = document.getElementById('mobile-menu');
+    const navLinks = document.getElementById('nav-links');
+
+    const closeMobileMenu = () => {
+        if (!navLinks || !menuToggle) return;
+        navLinks.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        const bars = menuToggle.querySelectorAll('.bar');
+        if (bars.length >= 3) {
+            bars[0].style.transform = 'none';
+            bars[1].style.opacity = '1';
+            bars[2].style.transform = 'none';
+        }
+    };
+
+    const viewOrder = ['home', 'work', 'about', 'contact'];
+    let currentView = 'home';
+
+    const switchView = (targetView) => {
+        const view = viewOrder.includes(targetView) ? targetView : 'home';
+        if (view === currentView) {
+            closeMobileMenu();
+            return;
+        }
+
+        const prevIdx = viewOrder.indexOf(currentView);
+        const nextIdx = viewOrder.indexOf(view);
+        const goingForward = nextIdx > prevIdx;
+
+        viewPanels.forEach(panel => {
+            const panelName = panel.getAttribute('data-view-panel');
+            panel.classList.remove('is-leaving-up', 'is-leaving-down', 'is-entering-from-top');
+
+            if (panelName === currentView) {
+                panel.classList.remove('is-active');
+                panel.classList.add(goingForward ? 'is-leaving-up' : 'is-leaving-down');
+            } else if (panelName === view) {
+                if (!goingForward) {
+                    panel.classList.add('is-entering-from-top');
+                    void panel.offsetHeight;
+                }
+                panel.classList.remove('is-entering-from-top');
+                panel.classList.add('is-active');
             } else {
-                navbar.classList.remove('scrolled');
+                panel.classList.remove('is-active');
             }
-        }, { passive: true });
+        });
+
+        sidebarNavLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-view') === view);
+        });
+        currentView = view;
+        if (window.location.hash !== `#${view}`) {
+            history.replaceState(null, '', `#${view}`);
+        }
+        closeMobileMenu();
+    };
+
+    const initialHash = window.location.hash.replace('#', '').toLowerCase();
+    if (['home', 'work', 'about', 'contact'].includes(initialHash)) {
+        switchView(initialHash);
     }
 
-    // --- 2. Mobile Menu Toggle ---
-    const menuToggle = document.getElementById('mobile-menu');
-    const navLinks = document.querySelector('.nav-links');
+    viewTriggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            const target = trigger.getAttribute('data-view');
+            if (!target) return;
+            e.preventDefault();
+            switchView(target);
+        });
+    });
 
+    // --- 2. Mobile Hamburger Menu ---
     if (menuToggle && navLinks) {
         menuToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            menuToggle.classList.toggle('is-active');
-
-            // Animate hamburger to X
+            const isOpen = navLinks.classList.toggle('active');
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
             const bars = menuToggle.querySelectorAll('.bar');
             if (bars.length >= 3) {
-                if (navLinks.classList.contains('active')) {
-                    bars[0].style.transform = 'rotate(-45deg) translate(-5px, 6px)';
-                    bars[1].style.opacity = '0';
-                    bars[2].style.transform = 'rotate(45deg) translate(-5px, -6px)';
-                } else {
-                    bars[0].style.transform = 'none';
-                    bars[1].style.opacity = '1';
-                    bars[2].style.transform = 'none';
-                }
+                bars[0].style.transform = isOpen ? 'rotate(-45deg) translate(-5px, 6px)' : 'none';
+                bars[1].style.opacity = isOpen ? '0' : '1';
+                bars[2].style.transform = isOpen ? 'rotate(45deg) translate(-5px, -6px)' : 'none';
             }
-        });
-
-        // Close mobile menu when a link is clicked
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                menuToggle.classList.remove('is-active');
-                const bars = menuToggle.querySelectorAll('.bar');
-                if (bars.length >= 3) {
-                    bars[0].style.transform = 'none';
-                    bars[1].style.opacity = '1';
-                    bars[2].style.transform = 'none';
-                }
-            });
         });
     }
 
-    // --- 3. Scroll Reveal Logic ---
-    const revealElements = document.querySelectorAll('.scroll-reveal');
+    // --- 3. Work View Interactive Project List & Spotlight ---
+    const workListEl = document.getElementById('work-list');
+    const filterBtns = document.querySelectorAll('.work-filter-btn');
+    const spotlightImg = document.getElementById('spotlight-img');
+    const spotlightBadge = document.getElementById('spotlight-badge');
+    const spotlightTag = document.getElementById('spotlight-tag');
+    const spotlightYear = document.getElementById('spotlight-year');
+    const spotlightTitle = document.getElementById('spotlight-title');
+    const spotlightDesc = document.getElementById('spotlight-desc');
+    const spotlightCode = document.getElementById('spotlight-code');
+    const spotlightLive = document.getElementById('spotlight-live');
 
-    const revealOnScroll = () => {
-        const triggerBottom = window.innerHeight * 0.9;
-        revealElements.forEach(el => {
-            const elementTop = el.getBoundingClientRect().top;
-            if (elementTop < triggerBottom) {
-                el.classList.add('visible');
-            }
-        });
-    };
+    let activeProjectId = projectsData[0].id;
+    let activeFilter = 'all';
 
-    window.addEventListener('scroll', revealOnScroll, { passive: true });
-    revealOnScroll(); // Initial check
+    const spotlightCard = document.getElementById('project-spotlight');
+    let swapTimer = null;
 
-    // --- 4. Three.js Background Initialization ---
-    const initThree = () => {
-        const canvas = document.querySelector('#bg-canvas');
-        if (!canvas || typeof THREE === 'undefined') return;
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-        // Particles spanning the full canvas dynamically across all aspect ratios
-        const particlesCount = 2200;
-        const positions = new Float32Array(particlesCount * 3);
-        const particleGeometry = new THREE.BufferGeometry();
-
-        for (let i = 0; i < particlesCount * 3; i += 3) {
-            positions[i] = (Math.random() - 0.5) * 16;     // x spread covers wide screens
-            positions[i + 1] = (Math.random() - 0.5) * 16; // y spread
-            positions[i + 2] = (Math.random() - 0.5) * 12; // z depth
-        }
-
-        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const particleMaterial = new THREE.PointsMaterial({
-            size: 0.005,
-            color: '#38bdf8',
-            transparent: true,
-            opacity: 0.55,
-            blending: THREE.AdditiveBlending
-        });
-
-        const particleMesh = new THREE.Points(particleGeometry, particleMaterial);
-        scene.add(particleMesh);
-
-        camera.position.z = 3;
-
-        // Mouse Interaction for Background
-        let mouseX = 0;
-        let mouseY = 0;
-
-        window.addEventListener('mousemove', (event) => {
-            mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
-            mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
-        }, { passive: true });
-
-        const animate = () => {
-            requestAnimationFrame(animate);
-
-            // Subtle rotation
-            particleMesh.rotation.y += 0.0008;
-            particleMesh.rotation.x += 0.0004;
-
-            // Mouse reaction: camera shifts based on mouse pos
-            camera.position.x += (mouseX * 0.45 - camera.position.x) * 0.05;
-            camera.position.y += (-mouseY * 0.45 - camera.position.y) * 0.05;
-            camera.lookAt(scene.position);
-
-            renderer.render(scene, camera);
-        };
-
-        // Dynamically adjust whole canvas on resize or orientation change
-        const handleCanvasResize = () => {
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            camera.aspect = width / height;
-            camera.updateProjectionMatrix();
-            renderer.setSize(width, height);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        };
-
-        window.addEventListener('resize', handleCanvasResize);
-        window.addEventListener('orientationchange', handleCanvasResize);
-
-        animate();
-    };
-
-    initThree();
-
-    // --- 5. Custom Cursor Logic ---
-    const cursorDot = document.querySelector('.cursor-dot');
-    const cursorOutline = document.querySelector('.cursor-outline');
-    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 768);
-
-    if (cursorDot && cursorOutline) {
-        if (isTouchDevice) {
-            cursorDot.style.display = 'none';
-            cursorOutline.style.display = 'none';
+    const applySpotlightData = (project) => {
+        spotlightImg.src = project.img;
+        spotlightImg.alt = `${project.title} preview`;
+        spotlightBadge.textContent = project.badge;
+        spotlightTag.textContent = project.tag;
+        spotlightYear.textContent = project.year;
+        spotlightTitle.textContent = project.title;
+        spotlightDesc.textContent = project.desc;
+        spotlightCode.href = project.codeUrl;
+        if (project.liveUrl) {
+            spotlightLive.style.display = 'inline-flex';
+            spotlightLive.href = project.liveUrl;
         } else {
-            window.addEventListener('mousemove', (e) => {
-                const posX = e.clientX;
-                const posY = e.clientY;
-
-                // Dot follows immediately
-                cursorDot.style.left = `${posX}px`;
-                cursorDot.style.top = `${posY}px`;
-
-                // Outline follows with smooth damping
-                cursorOutline.animate({
-                    left: `${posX}px`,
-                    top: `${posY}px`
-                }, { duration: 380, fill: "forwards" });
-            }, { passive: true });
-
-            // Cursor Hover Effects
-            const attachCursorHover = () => {
-                const interactiveElements = document.querySelectorAll(
-                    'a, button, .project-card, .creator-card, .menu-toggle, .btn-achievements-nav, .btn-achievements-hero, .btn-drive-launch, .filter-btn, .btn-project-link, .stat-box, .contribution-card, .milestone-box'
-                );
-                interactiveElements.forEach(el => {
-                    el.addEventListener('mouseenter', () => {
-                        document.body.classList.add('cursor-active');
-                    });
-                    el.addEventListener('mouseleave', () => {
-                        document.body.classList.remove('cursor-active');
-                    });
-                });
-            };
-
-            attachCursorHover();
+            spotlightLive.style.display = 'none';
         }
+    };
+
+    const renderSpotlight = (project, animate = false) => {
+        if (!project || !spotlightTitle) return;
+        if (!animate || !spotlightCard) {
+            applySpotlightData(project);
+            return;
+        }
+        if (swapTimer) clearTimeout(swapTimer);
+        spotlightCard.classList.add('is-swapping');
+        swapTimer = setTimeout(() => {
+            applySpotlightData(project);
+            spotlightCard.classList.remove('is-swapping');
+        }, 140);
+    };
+
+    const renderWorkList = (animateSpotlight = false) => {
+        if (!workListEl) return;
+        const filtered = projectsData.filter(p => activeFilter === 'all' || p.category.includes(activeFilter));
+        if (!filtered.some(p => p.id === activeProjectId) && filtered.length) {
+            activeProjectId = filtered[0].id;
+        }
+
+        workListEl.innerHTML = '';
+        filtered.forEach((proj, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `work-item${proj.id === activeProjectId ? ' active' : ''}`;
+            btn.innerHTML = `
+                <span class="work-item-left">
+                    <span class="work-item-num">${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="work-item-title">${proj.title}</span>
+                </span>
+                <span class="work-item-tag">${proj.badge}</span>
+            `;
+            btn.addEventListener('click', () => {
+                if (activeProjectId === proj.id) return;
+                activeProjectId = proj.id;
+                renderWorkList(true);
+            });
+            workListEl.appendChild(btn);
+        });
+
+        const current = filtered.find(p => p.id === activeProjectId) || filtered[0];
+        renderSpotlight(current, animateSpotlight);
+    };
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.getAttribute('data-filter') || 'all';
+            renderWorkList(true);
+        });
+    });
+
+    renderWorkList();
+
+    // --- 4. Copy Email Button ---
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    const copyStatus = document.getElementById('copy-status');
+    if (copyEmailBtn && copyStatus) {
+        copyEmailBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText('tanmaydey005@gmail.com');
+                copyEmailBtn.textContent = 'Copied!';
+                copyStatus.textContent = 'Email copied to clipboard.';
+                setTimeout(() => {
+                    copyEmailBtn.textContent = 'Copy';
+                    copyStatus.textContent = 'Kalyani, West Bengal, India • +91 6289180127';
+                }, 2200);
+            } catch {
+                window.location.href = 'mailto:tanmaydey005@gmail.com';
+            }
+        });
     }
 
-    // --- 6. Hero Visual Blob Parallax ---
-    const blob = document.querySelector('.blob');
-    if (blob) {
-        window.addEventListener('mousemove', (e) => {
-            const x = e.clientX / window.innerWidth;
-            const y = e.clientY / window.innerHeight;
-            blob.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
-        }, { passive: true });
-    }
-
-    // --- 7. Music Toggle & Wave Logic (Web Audio API Sync with CSS Fallback) ---
+    // --- 5. TEDDY Brand Music Toggle & Equalizer Waves ---
     const bgMusic = document.getElementById('bg-music');
     if (bgMusic) bgMusic.volume = 0.5;
     const musicToggle = document.getElementById('music-toggle');
@@ -221,108 +328,80 @@ document.addEventListener('DOMContentLoaded', () => {
     let animationFrameId = null;
     let useWebAudio = false;
 
-    function initAudioContext() {
+    const initAudioContext = () => {
         if (audioContext) return true;
-
         if (window.location.protocol === 'file:') {
             useWebAudio = false;
             return false;
         }
-
         try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return false;
+            if (!AudioCtx || !bgMusic) return false;
             audioContext = new AudioCtx();
             analyser = audioContext.createAnalyser();
-            analyser.fftSize = 512;
-            analyser.smoothingTimeConstant = 0.9;
+            analyser.fftSize = 64;
+            analyser.smoothingTimeConstant = 0.85;
             dataArray = new Uint8Array(analyser.frequencyBinCount);
-
             const source = audioContext.createMediaElementSource(bgMusic);
             source.connect(analyser);
             analyser.connect(audioContext.destination);
             useWebAudio = true;
             return true;
-        } catch (e) {
+        } catch {
             useWebAudio = false;
             return false;
         }
-    }
+    };
 
-    function animateWaves() {
+    const animateWaves = () => {
         if (!isMusicPlaying) return;
-
-        if (useWebAudio && analyser && dataArray) {
+        if (useWebAudio && analyser && dataArray && waveBars.length) {
             analyser.getByteFrequencyData(dataArray);
-
-            const bassStart = 0;
-            const bassEnd = Math.floor(analyser.frequencyBinCount * 0.15);
-            let bassSum = 0;
-            for (let i = bassStart; i < bassEnd; i++) {
-                bassSum += dataArray[i];
-            }
-            const bassAvg = bassSum / Math.max(1, (bassEnd - bassStart));
-            const normalizedBass = bassAvg / 255;
-
-            const midStart = bassEnd;
-            const midEnd = Math.floor(analyser.frequencyBinCount * 0.4);
-            let midSum = 0;
-            for (let i = midStart; i < midEnd; i++) {
-                midSum += dataArray[i];
-            }
-            const midAvg = midSum / Math.max(1, (midEnd - midStart));
-            const normalizedMid = midAvg / 255;
-
-            const heights = [
-                normalizedBass,
-                normalizedMid,
-                normalizedBass * 0.8,
-                normalizedMid * 0.6
-            ];
-
-            waveBars.forEach((bar, i) => {
-                const h = heights[i] || 0;
-                const minH = 5;
-                const maxH = 22;
-                bar.style.height = `${minH + h * (maxH - minH)}px`;
+            waveBars.forEach((bar, idx) => {
+                const val = dataArray[idx * 2] || 0;
+                const h = Math.max(4, Math.min(14, 4 + (val / 255) * 10));
+                bar.style.height = `${h}px`;
             });
         }
-
         animationFrameId = requestAnimationFrame(animateWaves);
-    }
+    };
 
     if (musicToggle && bgMusic && musicWaves) {
         musicToggle.addEventListener('click', async () => {
             if (isMusicPlaying) {
                 bgMusic.pause();
                 musicWaves.classList.remove('playing');
+                musicToggle.setAttribute('aria-pressed', 'false');
                 if (animationFrameId) {
                     cancelAnimationFrame(animationFrameId);
                     animationFrameId = null;
                 }
+                waveBars.forEach(bar => { bar.style.height = '4px'; });
                 if (audioContext && audioContext.state !== 'closed') {
                     audioContext.suspend();
                 }
+                isMusicPlaying = false;
             } else {
                 if (!audioContext) initAudioContext();
                 if (audioContext && audioContext.state === 'suspended') {
                     await audioContext.resume();
                 }
-
                 try {
                     await bgMusic.play();
                     musicWaves.classList.add('playing');
+                    musicToggle.setAttribute('aria-pressed', 'true');
+                    isMusicPlaying = true;
                     animateWaves();
                 } catch (err) {
-                    console.warn("Audio playback failed:", err);
+                    console.warn('Audio playback failed:', err);
                 }
             }
-            isMusicPlaying = !isMusicPlaying;
         });
 
         bgMusic.addEventListener('ended', () => {
             isMusicPlaying = false;
             musicWaves.classList.remove('playing');
+            musicToggle.setAttribute('aria-pressed', 'false');
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
         });
 
@@ -331,254 +410,38 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 8. Featured Projects Category Filtering & Mobile View Optimization ---
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const projectCards = document.querySelectorAll('.projects-grid .project-card');
-    const toggleProjectsBtn = document.getElementById('toggle-more-projects-btn');
-    const mobileProjectsActionBar = document.getElementById('mobile-projects-action-bar');
-    
-    let isProjectsExpanded = false;
-    let activeFilter = 'all';
+    // --- 6. Keyboard Navigation (Esc / Arrow Keys) ---
+    document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
 
-    function updateProjectVisibility() {
-        const isMobile = window.innerWidth <= 768;
-        let visibleCount = 0;
-
-        projectCards.forEach(card => {
-            const category = card.getAttribute('data-category') || '';
-            const matchesFilter = (activeFilter === 'all' || category.includes(activeFilter));
-
-            if (!matchesFilter) {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(15px)';
-                card.style.display = 'none';
-            } else {
-                visibleCount++;
-                if (isMobile && activeFilter === 'all' && !isProjectsExpanded && visibleCount > 3) {
-                    card.style.display = 'none';
-                    card.style.opacity = '0';
-                    card.style.transform = 'translateY(15px)';
-                } else {
-                    card.style.display = 'grid';
-                    setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'translateY(0)';
-                    }, 30);
-                }
+        if (e.key === 'Escape') {
+            if (navLinks && navLinks.classList.contains('active')) {
+                closeMobileMenu();
+            } else if (currentView !== 'home') {
+                switchView('home');
             }
-        });
-
-        // Update mobile action bar / toggle button
-        if (mobileProjectsActionBar && toggleProjectsBtn) {
-            if (isMobile && activeFilter === 'all') {
-                mobileProjectsActionBar.style.display = 'flex';
-                const toggleText = toggleProjectsBtn.querySelector('.btn-toggle-text');
-                const toggleIcon = toggleProjectsBtn.querySelector('.toggle-icon');
-                if (isProjectsExpanded) {
-                    if (toggleText) toggleText.textContent = 'Close Projects Dropdown';
-                    if (toggleIcon) {
-                        toggleIcon.classList.remove('fa-chevron-down');
-                        toggleIcon.classList.add('fa-chevron-up');
-                    }
-                    toggleProjectsBtn.setAttribute('aria-expanded', 'true');
-                } else {
-                    if (toggleText) toggleText.textContent = 'More Projects Dropdown (6 More)';
-                    if (toggleIcon) {
-                        toggleIcon.classList.remove('fa-chevron-up');
-                        toggleIcon.classList.add('fa-chevron-down');
-                    }
-                    toggleProjectsBtn.setAttribute('aria-expanded', 'false');
-                }
-            } else {
-                mobileProjectsActionBar.style.display = 'none';
-            }
+            return;
         }
-    }
 
-    if (filterButtons.length && projectCards.length) {
-        filterButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                activeFilter = btn.getAttribute('data-filter') || 'all';
-                updateProjectVisibility();
-            });
-        });
-    }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            const idx = viewOrder.indexOf(currentView);
+            const nextIdx = e.key === 'ArrowRight'
+                ? (idx + 1) % viewOrder.length
+                : (idx - 1 + viewOrder.length) % viewOrder.length;
+            switchView(viewOrder[nextIdx]);
+            return;
+        }
 
-    if (toggleProjectsBtn) {
-        toggleProjectsBtn.addEventListener('click', () => {
-            isProjectsExpanded = !isProjectsExpanded;
-            updateProjectVisibility();
-            if (!isProjectsExpanded) {
-                const projectsSection = document.getElementById('projects');
-                if (projectsSection) {
-                    const topPos = projectsSection.getBoundingClientRect().top + window.pageYOffset - 70;
-                    window.scrollTo({ top: topPos, behavior: 'smooth' });
-                }
-            }
-        });
-    }
-
-    window.addEventListener('resize', () => {
-        updateProjectVisibility();
-    });
-
-    updateProjectVisibility();
-
-    // --- 9. Random Project Selector ---
-    const projectRepos = [
-        "https://github.com/IamGeniusORG/TripGenius",
-        "https://github.com/IamGeniusORG/Vernacular-AI",
-        "https://github.com/IamGeniusORG/Snaptube-Clone",
-        "https://github.com/IamGeniusORG/CodeAlpha_RestaurantManagement",
-        "https://github.com/IamGeniusORG/CodeAlpha_EventRegistration",
-        "https://github.com/IamGeniusORG/CodeAlpha_UrlShortener",
-        "https://github.com/IamGeniusORG/BACKGROUND-REMOVER",
-        "https://github.com/IamGeniusORG/Fanmade-windows-12",
-        "https://github.com/IamGeniusORG/Canvas-Based-Decentralized-Gossip-Protocol-Visualizer",
-        "https://github.com/IamGeniusORG/Quorum-Locked-Timelocked-Access-Vault",
-        "https://github.com/IamGeniusORG/Semantic-Search-for-Local-Notes",
-        "https://github.com/IamGeniusORG/Stack-Based-Micro-Virtual-Machine",
-        "https://github.com/IamGeniusORG/Vector-Based-Local-Log-Anomaly-Predictor",
-        "https://github.com/IamGeniusORG/AgriBridge",
-        "https://github.com/IamGeniusORG/BEN-10-UNIVERSE",
-        "https://github.com/IamGeniusORG/Blog-Generator",
-        "https://github.com/IamGeniusORG/COPY-BIRD-WEB-BASED-GAME",
-        "https://github.com/IamGeniusORG/focus-ghost-extension",
-        "https://github.com/IamGeniusORG/VibeForge",
-        "https://github.com/IamGeniusORG/Weather-Application"
-    ];
-
-    const randomLinks = document.querySelectorAll('.random-project-link');
-    randomLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && currentView === 'work') {
+            const filtered = projectsData.filter(p => activeFilter === 'all' || p.category.includes(activeFilter));
+            if (!filtered.length) return;
             e.preventDefault();
-            const randomIndex = Math.floor(Math.random() * projectRepos.length);
-            const randomRepo = projectRepos[randomIndex];
-            window.open(randomRepo, '_blank');
-        });
-    });
-
-    // --- 10. Scroll-Linked Background Glow Movement ---
-    const heroVisual = document.querySelector('.hero-visual');
-    if (heroVisual) {
-        window.addEventListener('scroll', () => {
-            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (scrollHeight <= 0) return;
-            const scrollPerc = window.scrollY / scrollHeight;
-            const moveX = (scrollPerc * -100);
-            const moveY = Math.sin(scrollPerc * Math.PI) * 15;
-            heroVisual.style.transform = `translate(${moveX}vw, calc(-50% + ${moveY}vh))`;
-        }, { passive: true });
-    }
-
-    // --- 11. Multi-Theme Switcher ---
-    const themeSwitchBtn = document.getElementById('theme-switch');
-    if (themeSwitchBtn) {
-        const themes = ['theme-default', 'theme-cyberpunk', 'theme-deepsea', 'theme-lava'];
-        let currentThemeIndex = 0;
-
-        themeSwitchBtn.addEventListener('click', () => {
-            document.body.classList.remove(themes[currentThemeIndex]);
-            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-
-            if (themes[currentThemeIndex] !== 'theme-default') {
-                document.body.classList.add(themes[currentThemeIndex]);
-            }
-        });
-    }
-
-    // --- 12. TeddyOS Terminal Easter Egg ('sudo' keyboard sequence) ---
-    let keyBuffer = '';
-    const secretCode = 'sudo';
-    const terminalEgg = document.getElementById('easter-egg-terminal');
-    const closeTerminal = document.getElementById('close-terminal');
-    const terminalInput = document.getElementById('terminal-input');
-    const terminalOutput = document.getElementById('terminal-output');
-
-    if (terminalEgg && terminalInput && terminalOutput) {
-        window.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' && e.target.id !== 'terminal-input') return;
-
-            keyBuffer += e.key.toLowerCase();
-            if (keyBuffer.length > secretCode.length) {
-                keyBuffer = keyBuffer.slice(-secretCode.length);
-            }
-
-            if (keyBuffer === secretCode && terminalEgg.classList.contains('hidden')) {
-                terminalEgg.classList.remove('hidden');
-                terminalInput.focus();
-                keyBuffer = '';
-            }
-        });
-
-        if (closeTerminal) {
-            closeTerminal.addEventListener('click', () => {
-                terminalEgg.classList.add('hidden');
-            });
+            const curIdx = filtered.findIndex(p => p.id === activeProjectId);
+            const nextIdx = e.key === 'ArrowDown'
+                ? (curIdx + 1) % filtered.length
+                : (curIdx - 1 + filtered.length) % filtered.length;
+            activeProjectId = filtered[nextIdx].id;
+            renderWorkList(true);
         }
-
-        const driveUrl = "https://drive.google.com/drive/u/2/folders/1WCBFacdoeScxKV_LrQQ5cZ3-Mho308Ll";
-
-        terminalInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const command = terminalInput.value.trim().toLowerCase();
-                let response = '';
-
-                switch (command) {
-                    case 'help':
-                        response = 'Available commands: help, whoami, skills, achievements, projects, resume, matrix, clear';
-                        break;
-                    case 'whoami':
-                        response = 'Tanmay Dey (Teddy) - B.Tech CSE (AIML) at Brainware University (CGPA 8.4/10) & Oracle Certified Agentic AI Foundations Associate.';
-                        break;
-                    case 'skills':
-                        response = 'Core Stack: Python, LangGraph, TensorFlow, TypeScript, Next.js, Go, PostgreSQL, Supabase, Docker, FFmpeg.';
-                        break;
-                    case 'achievements':
-                    case 'certs':
-                    case 'drive':
-                        response = 'Opening Google Drive Certificates & Achievements archive (14+ verified credentials)...';
-                        window.open(driveUrl, '_blank');
-                        break;
-                    case 'projects':
-                        response = '30+ Production Repositories: TripGenius (Live), Vernacular AI (PWA), Snaptube-Clone, CodeAlpha Restaurant Management, ZipLink, EventMaster, and more.';
-                        break;
-                    case 'resume':
-                        response = 'Initiating download of T_Resume_2k26.pdf...';
-                        const dlLink = document.createElement('a');
-                        dlLink.href = 'T_Resume_2k26.pdf';
-                        dlLink.download = 'T_Resume_2k26.pdf';
-                        document.body.appendChild(dlLink);
-                        dlLink.click();
-                        document.body.removeChild(dlLink);
-                        break;
-                    case 'matrix':
-                        document.body.classList.add('theme-cyberpunk');
-                        response = 'Wake up, Neo... Cyberpunk protocol initialized.';
-                        break;
-                    case 'clear':
-                        terminalOutput.innerHTML = '';
-                        terminalInput.value = '';
-                        return;
-                    case '':
-                        break;
-                    default:
-                        response = `Command not recognized: '${command}'. Type 'help' for available commands.`;
-                }
-
-                if (command !== '') {
-                    terminalOutput.innerHTML += `<div><span class="prompt">teddy@aiml:~$</span> ${command}</div>`;
-                    if (response) {
-                        terminalOutput.innerHTML += `<div style="color: var(--secondary-accent);">${response}</div>`;
-                    }
-                }
-
-                terminalInput.value = '';
-                terminalOutput.scrollTop = terminalOutput.scrollHeight;
-            }
-        });
-    }
-
+    });
 });
